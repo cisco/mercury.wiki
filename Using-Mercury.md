@@ -27,6 +27,16 @@ $ mercury -r top-https.pcap --select=tls
 {"fingerprints":{"tls_server":"(0303)(1302)((0033)(002b00020304))"},"src_ip":"172.217.7.228","dst_ip":"192.168.113.237","protocol":6,"src_port":443,"dst_port":55912,"event_start":1565200314.548679}
 ...
 ```
+
+To select multiple protocols, use a comma-separated list.   In this example, --select=tcp,tls selects TCP and TLS.  For the TCP protocol, fingerprints constructed from TCP SYN packets are reported.
+
+```bash
+$ mercury -r ../test/data/top-https.pcap --select=tcp,tls 
+{"fingerprints":{"tcp":"(faf0)(020405b4)(04)(08)(01)(030307)"},"src_ip":"192.168.113.237","dst_ip":"172.217.15.78","protocol":6,"src_port":38790,"dst_port":443,"event_start":1565200314.224204}
+{"fingerprints":{"tls":"(0303)(130213031301c02cc030009fcca9cca8ccaac02bc02f009ec024c028006bc023c0270067c00ac0140039c009c0130033009d009c003d003c0035002f00ff)((0000)(000b000403000102)(000a000c000a001d0017001e00190018)(0023)(0016)(0017)(000d0030002e040305030603080708080809080a080b080408050806040105010601030302030301020103020202040205020602)(002b0009080304030303020301)(002d00020101)(0033))"},"tls":{"client":{"server_name":"google.com"}},"src_ip":"192.168.113.237","dst_ip":"172.217.15.78","protocol":6,"src_port":38790,"dst_port":443,"event_start":1565200314.266206}
+{"fingerprints":{"tls_server":"(0303)(1302)((0033)(002b00020304))"},"src_ip":"172.217.15.78","dst_ip":"192.168.113.237","protocol":6,"src_port":443,"dst_port":38790,"event_start":1565200314.317713}
+```
+
 ## Analyzing packet capture files, for selected protocols, with more metadata
 
 As above, but reporting more data about each TLS session.  The --metadata option causes more data features to be written into JSON.  This example uses jq, just to format the output for clarity's sake.
