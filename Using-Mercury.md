@@ -2,6 +2,11 @@
 
 These examples were created with mercury version 2.2.0.   They illustrate the different ways that the program can be used, and how to invoke it in those use cases.  The ellipsis (...) indicates that the additional output is not shown.  The file top-https.pcap used in the examples is in the subdirectory test/data/.  Some of the output lines are quite long; these can be viewed in their entirety by scrolling to the right.  Some examples use the [jq](https://stedolan.github.io/jq/) program to pretty-print the JSON output.
 
+* [Analyzing packet capture files](#analyzing-packet-capture-files)
+* [Analyzing packet capture files, for selected protocols](#analyzing-packet-capture-files-for-selected-protocols)
+* [Analyzing packet capture files, for selected protocols, with more metadata](#analyzing-packet-capture-files-for-selected-protocols-with-more-metadata)
+* [Capturing traffic, reporting JSON to a file, using multiple threads](#capturing-traffic-reporting-JSON-to-a-file-using-multiple-threads)
+
 ## Analyzing packet capture files
 
 Read the PCAP file top-https.pcap and write JSON to standard output.  The option -r (or --read) indicates the file to be read.
@@ -343,4 +348,69 @@ $ mercury -r top-https.pcap --select=http --metadata | jq .
   "dst_port": 53560,
   "event_start": 1565200503.759359
 }
+```
+
+## Capturing traffic and reporting fingerprints and metadata as JSON to standard output
+
+Read network traffic from the interface and write JSON to standard output.  The option -c (or --capture) indicates the network interface to be used, which in this case is wlp0s20f3.  In this example, the additional options --select=dns --dns-json are used, which cause mercury to only output DNS data, and to report it as a detailed JSON object.  The non-JSON output are notices reported to the standard error (stderr).   Note that **to capture traffic from a network interface, mercury must be run as root**.   To reduce security exposure, it drops root privileges once it has acquired the system resources that it needs.  This example shows the DNS queries that result from loading the webpage https://aaai.org.
+
+```bash
+$ sudo mercury --capture wlp0s20f3 --select=dns --dns-json
+mem: 333750720	frac: 0.010000
+Notice: requested memory 331350016 will be less than desired memory 333750720
+Requesting PACKET_RX_RING with 331350016 bytes (79 blocks of size 4194304) for thread 0
+dropped root privileges
+Thread 0 with thread id 139922282174208 started...
+{"dns":{"response":{"qname":"aaai.org","opcode":0,"rcode":0,"flags":33152,"answer":[{"rrtype":"A","rdata":"144.208.67.177","ttl":348}],"authority":[],"additional":[{"type":41,"class":1280,"rdlength":0,"ttl":0}]}},"src_ip":"161.44.124.122","dst_ip":"10.117.145.148","protocol":17,"src_port":53,"dst_port":49003,"event_start":1595441617.877828}
+{"dns":{"response":{"qname":"aaai.org","opcode":0,"rcode":0,"flags":33152,"answer":[],"authority":[{"rrtype":"SOA","rrname":"ns1.hover.com","ttl":900}],"additional":[{"type":41,"class":1280,"rdlength":0,"ttl":0}]}},"src_ip":"161.44.124.122","dst_ip":"10.117.145.148","protocol":17,"src_port":53,"dst_port":49145,"event_start":1595441617.881148}
+{"dns":{"response":{"qname":"www.aaai.org","opcode":0,"rcode":0,"flags":33152,"answer":[{"rrtype":"CNAME","rrname":"aaai.org","ttl":795},{"rrtype":"A","rdata":"144.208.67.177","ttl":346}],"authority":[],"additional":[{"type":41,"class":1280,"rdlength":0,"ttl":0}]}},"src_ip":"161.44.124.122","dst_ip":"10.117.145.148","protocol":17,"src_port":53,"dst_port":50898,"event_start":1595441619.352738}
+{"dns":{"response":{"qname":"www.aaai.org","opcode":0,"rcode":0,"flags":33152,"answer":[{"rrtype":"CNAME","rrname":"aaai.org","ttl":588}],"authority":[{"rrtype":"SOA","rrname":"ns1.hover.com","ttl":898}],"additional":[{"type":41,"class":1280,"rdlength":0,"ttl":0}]}},"src_ip":"161.44.124.122","dst_ip":"10.117.145.148","protocol":17,"src_port":53,"dst_port":34164,"event_start":1595441619.355369}
+{"dns":{"response":{"qname":"aaai.org","opcode":0,"rcode":0,"flags":33152,"answer":[],"authority":[{"rrtype":"SOA","rrname":"ns1.hover.com","ttl":898}],"additional":[{"type":41,"class":1280,"rdlength":0,"ttl":0}]}},"src_ip":"161.44.124.122","dst_ip":"10.117.145.148","protocol":17,"src_port":53,"dst_port":59718,"event_start":1595441619.437380}
+^C
+Gracefully shutting down: Interrupt
+Thread 0 with thread id 139922282174208 exiting...
+--
+343 packets captured
+181799 bytes captured
+343 packets seen by socket
+0 packets dropped
+0 socket queue freezes
+```
+
+## Capturing traffic, reporting JSON to a file, using multiple threads
+
+Read network traffic from the interface and write JSON to a file, using as many worker threads as there are cores (processors) available, to ensure that packet processing can keep up with a high throughput network.  The option -c (or --capture) indicates the network interface to be used, which in this case is wlp0s20f3.  The option -t (or --threads) is set to "cpu", which automatically detects the number of cores; it can alternatively be set to a positive number.  Note that **to capture traffic from a network interface, mercury must be run as root**.   To reduce security exposure, it drops root privileges once it has acquired the system resources that it needs.
+
+The output are notices reported to the standard error (stderr); note that each worker thread has its own ring buffer that is shared with the kernel.
+
+```bash
+$ sudo ./mercury --capture wlp0s20f3 -f output.json -t cpu
+mem: 333750720	frac: 0.010000
+Notice: requested memory 333447168 will be less than desired memory 333750720
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 0
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 1
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 2
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 3
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 4
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 5
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 6
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 7
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 8
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 9
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 10
+Requesting PACKET_RX_RING with 27787264 bytes (106 blocks of size 262144) for thread 11
+dropped root privileges
+Thread 10 with thread id 140707167328000 started...
+Thread 2 with thread id 140707234469632 started...
+Thread 9 with thread id 140707175720704 started...
+Thread 6 with thread id 140707200898816 started...
+Thread 4 with thread id 140707217684224 started...
+Thread 8 with thread id 140707184113408 started...
+Thread 5 with thread id 140707209291520 started...
+Thread 7 with thread id 140707192506112 started...
+Thread 0 with thread id 140707251255040 started...
+Thread 11 with thread id 140707158935296 started...
+Thread 3 with thread id 140707226076928 started...
+Thread 1 with thread id 140707242862336 started...
+^C
 ```
