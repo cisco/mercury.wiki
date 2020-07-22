@@ -5,6 +5,10 @@ These examples were created with mercury version 2.2.0.   They illustrate the di
 * [Analyzing packet capture files](#analyzing-packet-capture-files)
 * [Analyzing packet capture files, for selected protocols](#analyzing-packet-capture-files-for-selected-protocols)
 * [Analyzing packet capture files, for selected protocols, with more metadata](#analyzing-packet-capture-files-for-selected-protocols-with-more-metadata)
+* [Analyzing packet capture files with detailed DNS JSON output](#analyzing-packet-capture-files-with-detailed-dns-json-output)
+* [Analyzing packet capture files with detailed certificates JSON output](#analyzing-packet-capture-files-with-detailed-certificates-json-output)
+* [Analyzing packet capture files with HTTP metadata](#analyzing-packet-capture-files-with-http-metadata)
+* [Capturing traffic and reporting fingerprints and metadata as JSON to standard output](#capturing-traffic-and-reporting-fingerprints-and-metadata-as-JSON-to-standard-output)
 * [Capturing traffic, reporting JSON to a file, using multiple threads](#capturing-traffic-reporting-JSON-to-a-file-using-multiple-threads)
 
 ## Analyzing packet capture files
